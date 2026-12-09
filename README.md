@@ -16,7 +16,7 @@ A PowerShell script that connects to a One Identity Active Roles installation, c
   - Optional broken-rules check
   - **Distribution across Active Roles servers**, with a warning when groups are not evenly balanced
   - **Top 10 expensive LDAP queries** (by `accountNameHistory` length), flagging any group with `>= 1000` cached entries as *Expensive*
-  - **Parallel Handling** KPI and card (between *Expensive LDAP Queries* and *Managed Units*) — shown **only** when the detected Active Roles version is **8.2.1 SP6 (build 8.2.1.149) or later** *and* Dynamic Groups exist. Informational: it asks you to review the `DynamicGroupParallelHandlingNumber` registry value (range 2–8, default 2, recommended 3) on each Administration Service instance that manages Dynamic Groups. The value is per server, so the script does not read it ([KB 4382821](https://old-support.oneidentity.com/kb/4382821), [Administration Guide](https://docs.oneidentity.com/bundle/active-roles_administration-guide_8.7/page/guides/administrationguide/dynamic-groups-parallel-threads.htm))
+  - **Parallel Handling** KPI and card (between *Expensive LDAP Queries* and *Managed Units*) — shown **only** when the detected Active Roles version is **8.2.1 SP6 (build 8.2.1.149) or later** *and* Dynamic Groups exist. Informational: it asks you to review the `DynamicGroupParallelHandlingNumber` registry value (range 2–8, default 2, recommended 3) on each Administration Service instance that manages Dynamic Groups. The value is per server, so the script does not read it ([KB 4382821](https://support.oneidentity.com/kb/4382821), [Administration Guide](https://docs.oneidentity.com/bundle/active-roles_administration-guide_8.7/page/guides/administrationguide/dynamic-groups-parallel-threads.htm))
 - Managed Units (with optional broken-rules check)
 - Workflows (built-in workflows and folders/containers are not counted)
 - Virtual Attributes
@@ -27,7 +27,7 @@ A PowerShell script that connects to a One Identity Active Roles installation, c
 - Microsoft Exchange presence and `PerformanceFlag` / `Disable500VA` registry checks
 - SQL Server **Auto Shrink** status on the AR Configuration database
 - SQL Server **AlwaysOn / MultiSubnetFailoverSupport** check
-- SQL Server **Parallelism Settings** check — Cost Threshold for Parallelism and MaxDOP compared against One Identity recommendations ([KB 4383609](https://old-support.oneidentity.com/kb/4383609))
+- SQL Server **Parallelism Settings** check — Cost Threshold for Parallelism and MaxDOP compared against One Identity recommendations ([KB 4383609](https://support.oneidentity.com/kb/4383609))
 
 The output is a single self-contained `.html` file with KPI cards, charts, and searchable/sortable tables. Chart.js is loaded from CDN.
 
@@ -167,7 +167,7 @@ Use this only if the AR Configuration database is configured for SQL Server Auth
 | `Failed to load Active Roles Management Shell` | Module not installed on this host | Install the Active Roles Management Shell, or run on the AR server. |
 | `Failed to connect to Active Roles Service` | AR service stopped or unreachable | Check the service: `Get-ARServiceStatus`. |
 | SQL checks (Auto Shrink / AlwaysOn / Parallelism) return `Access denied` or `Login failed` | The current user is not the AR service account and has no SQL access | Re-run under the AR service account, or use `-SqlCredential`. |
-| Parallelism section shows `Action Required` | `Cost Threshold for Parallelism` is below 50 or `MaxDOP` is not 4 | Engage your DBA and review against [KB 4383609](https://old-support.oneidentity.com/kb/4383609). |
+| Parallelism section shows `Action Required` | `Cost Threshold for Parallelism` is below 50 or `MaxDOP` is not 4 | Engage your DBA and review against [KB 4383609](https://support.oneidentity.com/kb/4383609). |
 | Dynamic Groups distribution warning is shown | Groups are concentrated on a single AR server in a multi-server environment | Verify whether this is intentional (dedicated Dynamic Group server). If not, rebalance Dynamic Group ownership. |
 | Many Dynamic Groups flagged as `Expensive` | Membership queries return very large result sets (`accountNameHistory >= 1000`) | Review the group membership rules; narrow scope or filters where possible to reduce AR and DC load. |
 | Overlapping AP Links are reported | A policy is linked to a container and again to a child container | Review each child link (use the *Child Link DN* column) and remove it unless it is an intentional per-link override. Redundant links add processing overhead. |
