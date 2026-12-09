@@ -3034,7 +3034,7 @@ $(if (-not $perfFlagOk) {@"
     </p>
     <p style="margin-top:8px;color:#8c4a23;font-size:0.9rem">
       This registry key is required for optimal Active Roles performance when Exchange is present.
-      Please refer to KB article <a href="https://old-support.oneidentity.com/kb/4336544/" target="_blank" rel="noopener" style="color:#026d92;font-weight:600">KB 4336544</a> for configuration instructions.
+      Please refer to KB article <a href="https://support.oneidentity.com/kb/4336544/" target="_blank" rel="noopener" style="color:#026d92;font-weight:600">KB 4336544</a> for configuration instructions.
     </p>
   </div>
 "@})
@@ -3067,7 +3067,7 @@ $(if ($disable500VA) {@"
     </p>
     <p style="margin-top:8px;color:#8c4a23;font-size:0.9rem">
       This registry key should be configured for proper Active Roles operation.
-      Please refer to KB article <a href="https://old-support.oneidentity.com/kb/4216183" target="_blank" rel="noopener" style="color:#026d92;font-weight:600">KB 4216183</a> for details and configuration instructions.
+      Please refer to KB article <a href="https://support.oneidentity.com/kb/4216183" target="_blank" rel="noopener" style="color:#026d92;font-weight:600">KB 4216183</a> for details and configuration instructions.
     </p>
   </div>
 </div>
@@ -3129,7 +3129,7 @@ $(if ($autoShrinkChecked) {
       To disable, run: <code style="background:#fff;padding:2px 6px;border-radius:4px">ALTER DATABASE [$($AutoShrinkInfo.DatabaseName)] SET AUTO_SHRINK OFF</code>
     </p>
     <p style="margin-top:8px;color:#8c4a23;font-size:0.9rem">
-      See <a href="https://old-support.oneidentity.com/kb/4381874" target="_blank" rel="noopener" style="color:#0079a1">KB 4381874</a> for details and additional guidance.
+      See <a href="https://support.oneidentity.com/kb/4381874" target="_blank" rel="noopener" style="color:#0079a1">KB 4381874</a> for details and additional guidance.
     </p>
   </div>
 </div>
@@ -3186,7 +3186,7 @@ $(if ($alwaysOnChecked) {
       <code style="background:#fff;padding:2px 6px;border-radius:4px">Get-ARService -IncludeAdvancedDatabaseSettings | fl MultiSubnetFailoverSupport</code>
     </p>
     <p style="margin-top:8px;color:#8c4a23;font-size:0.9rem">
-      See <a href="https://old-support.oneidentity.com/kb/4374079" target="_blank" rel="noopener" style="color:#0079a1">KB 4374079</a> for instructions on enabling MultiSubnetFailoverSupport.
+      See <a href="https://support.oneidentity.com/kb/4374079" target="_blank" rel="noopener" style="color:#0079a1">KB 4374079</a> for instructions on enabling MultiSubnetFailoverSupport.
     </p>
   </div>
 </div>
@@ -3204,7 +3204,7 @@ $(if ($alwaysOnChecked) {
       <code style="background:#fff;padding:2px 6px;border-radius:4px">Get-ARService -IncludeAdvancedDatabaseSettings | fl MultiSubnetFailoverSupport</code>
     </p>
     <p style="margin-top:8px;color:#40535d;font-size:0.9rem">
-      See <a href="https://old-support.oneidentity.com/kb/4374079" target="_blank" rel="noopener" style="color:#0079a1">KB 4374079</a> for details.
+      See <a href="https://support.oneidentity.com/kb/4374079" target="_blank" rel="noopener" style="color:#0079a1">KB 4374079</a> for details.
     </p>
   </div>
 </div>
@@ -3282,7 +3282,7 @@ $(if ($actionRequired) {@"
     </p>
     <p style="margin-top:8px;color:#93300c;font-size:0.9rem">
       For <strong>Max Degree of Parallelism (MaxDOP)</strong> there is no single recommended value: run the SQL
-      script attached to <a href="https://old-support.oneidentity.com/kb/4383609" target="_blank" rel="noopener" style="color:#0079a1">KB 4383609</a>
+      script attached to <a href="https://support.oneidentity.com/kb/4383609" target="_blank" rel="noopener" style="color:#0079a1">KB 4383609</a>
       against this instance and set MaxDOP based on the value returned by the script.
     </p>
 $(if ($maxStatus -eq 'ActionRequired' -and $maxRunning -eq 0) {
@@ -3311,7 +3311,7 @@ $(if ($maxStatus -eq 'ActionRequired' -and $maxRunning -eq 0) {
       should be validated against the broader SQL workload on this instance.
     </p>
     <p style="margin-top:8px;color:#93300c;font-size:0.9rem">
-      See <a href="https://old-support.oneidentity.com/kb/4383609" target="_blank" rel="noopener" style="color:#0079a1">KB 4383609</a> &mdash; Recommended SQL settings for Active Roles performance.
+      See <a href="https://support.oneidentity.com/kb/4383609" target="_blank" rel="noopener" style="color:#0079a1">KB 4383609</a> &mdash; Recommended SQL settings for Active Roles performance.
     </p>
   </div>
 "@} else {@"
@@ -3321,7 +3321,7 @@ $(if ($maxStatus -eq 'ActionRequired' -and $maxRunning -eq 0) {
       Cost Threshold for Parallelism meets the recommended baseline and the current MaxDOP running value is
       <strong>$maxRunning</strong>. However, this report cannot determine whether this is the correct value
       for this server's hardware: run the SQL script attached to
-      <a href="https://old-support.oneidentity.com/kb/4383609" target="_blank" rel="noopener" style="color:#0079a1">KB 4383609</a>
+      <a href="https://support.oneidentity.com/kb/4383609" target="_blank" rel="noopener" style="color:#0079a1">KB 4383609</a>
       against this instance and confirm that MaxDOP matches the value returned by the script.
     </p>
 $(if ($null -ne $sqlMajor -and $sqlMajor -ge 15) {@"
@@ -3343,7 +3343,7 @@ $(if ($null -ne $sqlMajor -and $sqlMajor -ge 15) {@"
       Could not verify SQL parallelism settings.$(if ($SqlParallelismInfo.Error) { " Error: $($SqlParallelismInfo.Error)" } else { " The Configuration DB could not be discovered or connected to." })
     </p>
     <p style="margin-top:8px;color:#40535d;font-size:0.9rem">
-      See <a href="https://old-support.oneidentity.com/kb/4383609" target="_blank" rel="noopener" style="color:#0079a1">KB 4383609</a> &mdash; Recommended SQL settings for Active Roles performance.
+      See <a href="https://support.oneidentity.com/kb/4383609" target="_blank" rel="noopener" style="color:#0079a1">KB 4383609</a> &mdash; Recommended SQL settings for Active Roles performance.
     </p>
   </div>
 </div>
@@ -3401,7 +3401,7 @@ $(if ($showParallelHandling) {@"
   </ul>
   <p style="font-size:.85rem;color:#5d7079;margin-bottom:0">
     <strong>Recommendation:</strong> Review the current value on each Administration Service instance that manages Dynamic Groups. See
-    <a href="https://old-support.oneidentity.com/kb/4382821" target="_blank" rel="noopener" style="color:#0079a1">KB 4382821</a> and the
+    <a href="https://support.oneidentity.com/kb/4382821" target="_blank" rel="noopener" style="color:#0079a1">KB 4382821</a> and the
     <a href="https://docs.oneidentity.com/bundle/active-roles_administration-guide_8.7/page/guides/administrationguide/dynamic-groups-parallel-threads.htm" target="_blank" rel="noopener" style="color:#0079a1">Administration Guide</a> for details.
   </p>
 </div>
@@ -3528,8 +3528,8 @@ $(if ($safeOrphan -gt 0) {@"
     These policy links reference a missing target object or a missing policy object.
     This can occur when objects are deleted without cleaning up their policy links.
     <br><strong>Recommendation:</strong> Review and remove orphan links using PowerShell.
-    See <a href="https://old-support.oneidentity.com/kb/4338749" target="_blank" rel="noopener" style="color:#0079a1">KB 4338749</a> for removal instructions
-    and <a href="https://old-support.oneidentity.com/kb/4381874" target="_blank" rel="noopener" style="color:#0079a1">KB 4381874</a> for additional guidance.
+    See <a href="https://support.oneidentity.com/kb/4338749" target="_blank" rel="noopener" style="color:#0079a1">KB 4338749</a> for removal instructions
+    and <a href="https://support.oneidentity.com/kb/4381874" target="_blank" rel="noopener" style="color:#0079a1">KB 4381874</a> for additional guidance.
   </p>
   <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
     <button class="btn" onclick="exportOrphanPoCSV()">Export CSV</button>
@@ -3615,8 +3615,8 @@ $(if ($safeOrphanAt -gt 0) {@"
     These Access Template links reference a missing target object or a missing trustee SID.
     This can occur when objects or security principals are deleted without cleaning up their AT links.
     <br><strong>Recommendation:</strong> Review and remove orphan links using PowerShell.
-    See <a href="https://old-support.oneidentity.com/kb/4338749" target="_blank" rel="noopener" style="color:#0079a1">KB 4338749</a> for removal instructions
-    and <a href="https://old-support.oneidentity.com/kb/4381874" target="_blank" rel="noopener" style="color:#0079a1">KB 4381874</a> for additional guidance.
+    See <a href="https://support.oneidentity.com/kb/4338749" target="_blank" rel="noopener" style="color:#0079a1">KB 4338749</a> for removal instructions
+    and <a href="https://support.oneidentity.com/kb/4381874" target="_blank" rel="noopener" style="color:#0079a1">KB 4381874</a> for additional guidance.
   </p>
   <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
     <button class="btn" onclick="exportOrphanAtCSV()">Export CSV</button>
@@ -3679,11 +3679,11 @@ $(if ($safeOrphanAt -gt 0) {@"
       official One Identity Knowledge Base articles:
     </p>
     <p style="margin:12px 0 0 0">
-      <a href="https://old-support.oneidentity.com/kb/4340870" target="_blank" rel="noopener noreferrer"
+      <a href="https://support.oneidentity.com/kb/4340870" target="_blank" rel="noopener noreferrer"
          style="display:inline-block;padding:10px 16px;background:#04aada;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;margin-right:8px;margin-bottom:8px">
         One Identity KB 4340870 &mdash; Active Roles Known Issues &rarr;
       </a>
-      <a href="https://old-support.oneidentity.com/kb/4383609" target="_blank" rel="noopener noreferrer"
+      <a href="https://support.oneidentity.com/kb/4383609" target="_blank" rel="noopener noreferrer"
          style="display:inline-block;padding:10px 16px;background:#04aada;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;margin-bottom:8px">
         One Identity KB 4383609 &mdash; Recommended SQL settings for Active Roles performance &rarr;
       </a>
