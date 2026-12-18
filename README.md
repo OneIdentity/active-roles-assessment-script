@@ -20,9 +20,9 @@ A PowerShell script that connects to a One Identity Active Roles installation, c
 - Managed Units (with optional broken-rules check)
 - Workflows (built-in workflows and folders/containers are not counted)
 - Virtual Attributes
-- Script Modules and Policy Objects (including orphan policy links)
+- Script Modules and Policy Objects (including orphan policy links; skippable with `-SkipOrphanLinks`)
 - **Overlapping AP Links** (section 7.1, with its own KPI) — the same policy linked to a container and again to one of its child containers. Lists the policy, parent target, child target and the **Child Link DN** (to locate the link in Active Roles), explains the processing overhead that redundant links cause, and supports search, sorting, paging and Export CSV
-- Access Templates (including orphan AT links)
+- Access Templates (including orphan AT links; skippable with `-SkipOrphanLinks`)
 - Microsoft Entra (Azure AD) tenants configured in Active Roles
 - Microsoft Exchange presence and `PerformanceFlag` / `Disable500VA` registry checks
 - SQL Server **Auto Shrink** status on the AR Configuration database
@@ -119,6 +119,7 @@ whoami
 | `-OutputPath` | `string` | Full path for the HTML report. Defaults to `.\AR_Assessment_<yyyyMMdd_HHmmss>.html`. |
 | `-SkipBrokenRulesCheck` | `switch` | Skip GUID validation for Dynamic Groups and Managed Units membership rules. Recommended for large environments. |
 | `-SkipUserCounts` | `switch` | Skip the managed user count per domain (active accounts only). Recommended for environments with many users. |
+| `-SkipOrphanLinks` | `switch` | Skip the orphan Policy Object link and orphan Access Template link checks. The orphan KPIs, badges, tables, CSV exports and chart slices are hidden from the report. |
 | `-SqlCredential` | `PSCredential` | SQL Server credential used by the Auto Shrink, AlwaysOn, and Parallelism checks when the AR Configuration database uses SQL Authentication. If omitted, Windows Authentication is used. |
 
 ---
@@ -140,7 +141,7 @@ Connects locally, collects everything, writes the report to the current director
 
 ### Skip slow checks (large environments)
 ```powershell
-.\Get-ARAssessmentReport.ps1 -SkipBrokenRulesCheck -SkipUserCounts
+.\Get-ARAssessmentReport.ps1 -SkipBrokenRulesCheck -SkipUserCounts -SkipOrphanLinks
 ```
 
 ### Alternative: SQL Server Authentication

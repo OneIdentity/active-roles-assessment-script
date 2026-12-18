@@ -47,6 +47,10 @@ Software License set forth in the LICENSE.txt file accompanying this software.
     Skip the managed user count per domain. Use this switch to speed up report generation
     in environments with a large number of users.
 
+.PARAMETER SkipOrphanLinks
+    Skip the orphan Policy Object link and orphan Access Template link checks. The related
+    KPIs, badges, tables and chart slices are hidden from the report.
+
 .PARAMETER SqlCredential
     PSCredential for SQL Server Authentication when connecting to the Active Roles
     Configuration database (Auto Shrink check). If not provided, the script uses
@@ -68,6 +72,10 @@ Software License set forth in the LICENSE.txt file accompanying this software.
 .EXAMPLE
     .\Get-ARAssessmentReport.ps1 -SkipUserCounts
     Runs the full assessment but skips counting users per domain.
+
+.EXAMPLE
+    .\Get-ARAssessmentReport.ps1 -SkipOrphanLinks
+    Runs the full assessment but skips the orphan Policy Object and Access Template link checks.
 
 .EXAMPLE
     .\Get-ARAssessmentReport.ps1 -SqlCredential (Get-Credential)
@@ -165,6 +173,9 @@ param(
 
     [Parameter(HelpMessage = "Skip managed user count per domain to speed up report generation.")]
     [switch]$SkipUserCounts,
+
+    [Parameter(HelpMessage = "Skip the orphan Policy Object link and Access Template link checks.")]
+    [switch]$SkipOrphanLinks,
 
     [Parameter(HelpMessage = "SQL Server credential for the Auto Shrink check. If omitted, Windows Authentication is used.")]
     [System.Management.Automation.PSCredential]$SqlCredential
@@ -2595,12 +2606,30 @@ function New-HtmlReport {
     $safeOrphan = [math]::Max(0, $OrphanPolicyLinks.Count)
     $orphanBadgeClass = if ($safeOrphan -gt 0) { 'red' } else { 'green' }
     $safeOrphanAt = [math]::Max(0, $OrphanATLinks.Count)
+    $orphanSkipped = $SkipOrphanLinks.IsPresent
+    $orphanSkippedNote = '<p class="skipped-note">&#9197; Orphan links check skipped (<code>-SkipOrphanLinks</code>).</p>'
 
     # -- Policy Objects data for table and chart -------------------------------
     $poJsonData = if ($PolicyObjects.List -and $PolicyObjects.List.Count -gt 0) {
         ConvertTo-Json @($PolicyObjects.List) -Compress
     } else { '[]' }
-    $poChartData = "[$($PolicyObjects.EnabledCount),$($PolicyObjects.DisabledCount),$safeOrphan]"
+    if ($orphanSkipped) {
+        $poChartData   = "[$($PolicyObjects.EnabledCount),$($PolicyObjects.DisabledCount)]"
+        $poChartLabels = "['Enabled', 'Disabled']"
+        $poChartColors = "['#77c8b3','#ee8a54']"
+        $poKpiColumns  = '1fr 1fr 1fr'
+        $atChartData   = "[$($AccessTemplates.CustomCount)]"
+        $atChartLabels = "['Custom']"
+        $atChartColors = "['#04aada']"
+    } else {
+        $poChartData   = "[$($PolicyObjects.EnabledCount),$($PolicyObjects.DisabledCount),$safeOrphan]"
+        $poChartLabels = "['Enabled', 'Disabled', 'Orphan Links']"
+        $poChartColors = "['#77c8b3','#ee8a54','#fb4f14']"
+        $poKpiColumns  = '1fr 1fr 1fr 1fr'
+        $atChartData   = "[$($AccessTemplates.CustomCount),$safeOrphanAt]"
+        $atChartLabels = "['Custom', 'Orphan Links']"
+        $atChartColors = "['#04aada','#fb4f14']"
+    }
 
     # -- Orphan Policy Links data for table ----------------------------------
     $orphanPoJsonData = if ($OrphanPolicyLinks.List -and $OrphanPolicyLinks.List.Count -gt 0) {
@@ -2617,8 +2646,6 @@ function New-HtmlReport {
     $atJsonData = if ($AccessTemplates.List -and $AccessTemplates.List.Count -gt 0) {
         ConvertTo-Json @($AccessTemplates.List) -Compress
     } else { '[]' }
-    $atChartData = "[$($AccessTemplates.CustomCount),$safeOrphanAt]"
-
     # -- Orphan Access Template Links data for table -------------------------
     $orphanAtJsonData = if ($OrphanATLinks.List -and $OrphanATLinks.List.Count -gt 0) {
         ConvertTo-Json @($OrphanATLinks.List) -Compress
@@ -3479,7 +3506,7 @@ $(if ($showParallelHandling) {@"
 <div class="panel-grid">
   <div class="panel">
     <h2>Summary</h2>
-    <div class="kpi-grid" style="grid-template-columns:1fr 1fr 1fr 1fr;margin-bottom:18px">
+    <div class="kpi-grid" style="grid-template-columns:$poKpiColumns;margin-bottom:18px">
       <div class="kpi green" style="padding:14px">
         <div class="lbl">Total</div>
         <div class="val">$(Format-Count $PolicyObjects.TotalCount)</div>
@@ -3492,11 +3519,14 @@ $(if ($showParallelHandling) {@"
         <div class="lbl">Disabled</div>
         <div class="val">$($PolicyObjects.DisabledCount)</div>
       </div>
-      <div class="kpi $orphanBadgeClass" style="padding:14px">
+      $(if (-not $orphanSkipped) {@"
+<div class="kpi $orphanBadgeClass" style="padding:14px">
         <div class="lbl">Orphan Links</div>
         <div class="val">$safeOrphan</div>
       </div>
+"@})
     </div>
+    $(if ($orphanSkipped) { $orphanSkippedNote })
     <div class="chart-wrap"><canvas id="poChart"></canvas></div>
   </div>
   <div class="panel">
@@ -3521,7 +3551,7 @@ $(if ($showParallelHandling) {@"
     <div class="pagination"><span id="poPageInfo"></span><div class="pagination-btns" id="poPagBtns"></div></div>
   </div>
 </div>
-$(if ($safeOrphan -gt 0) {@"
+$(if (-not $orphanSkipped -and $safeOrphan -gt 0) {@"
 <div class="panel" style="margin-bottom:24px;border-left:4px solid #fb4f14">
   <h2 style="color:#fb4f14">Orphan Policy Object Links &nbsp;<span class="badge badge-red">$safeOrphan found</span></h2>
   <p style="font-size:.85rem;color:#5d7079;margin-bottom:12px">
@@ -3577,13 +3607,14 @@ $(if ($safeOverlap -gt 0) {@"
 <div class="panel-grid">
   <div class="panel">
     <h2>Summary</h2>
-    <div class="kpi-grid" style="grid-template-columns:1fr$(if ($safeOrphanAt -gt 0) {' 1fr'});margin-bottom:18px">
+    <div class="kpi-grid" style="grid-template-columns:1fr$(if (-not $orphanSkipped -and $safeOrphanAt -gt 0) {' 1fr'});margin-bottom:18px">
       <div class="kpi blue" style="padding:14px">
         <div class="lbl">Custom</div>
         <div class="val">$($AccessTemplates.CustomCount)</div>
       </div>
-      $(if ($safeOrphanAt -gt 0) {"<div class='kpi red' style='padding:14px'><div class='lbl'>Orphan Links</div><div class='val'>$safeOrphanAt</div></div>"})
+      $(if (-not $orphanSkipped -and $safeOrphanAt -gt 0) {"<div class='kpi red' style='padding:14px'><div class='lbl'>Orphan Links</div><div class='val'>$safeOrphanAt</div></div>"})
     </div>
+    $(if ($orphanSkipped) { $orphanSkippedNote })
     <div class="chart-wrap"><canvas id="atChart"></canvas></div>
   </div>
   <div class="panel">
@@ -3608,7 +3639,7 @@ $(if ($safeOverlap -gt 0) {@"
     <div class="pagination"><span id="atPageInfo"></span><div class="pagination-btns" id="atPagBtns"></div></div>
   </div>
 </div>
-$(if ($safeOrphanAt -gt 0) {@"
+$(if (-not $orphanSkipped -and $safeOrphanAt -gt 0) {@"
 <div class="panel" style="margin-bottom:24px;border-left:4px solid #fb4f14">
   <h2 style="color:#fb4f14">Orphan Access Template Links &nbsp;<span class="badge badge-red">$safeOrphanAt found</span></h2>
   <p style="font-size:.85rem;color:#5d7079;margin-bottom:12px">
@@ -3818,8 +3849,8 @@ document.getElementById('wfSearch').addEventListener('input', function(e){ filte
 new Chart(document.getElementById('poChart'), {
   type: 'doughnut',
   data: {
-    labels: ['Enabled', 'Disabled', 'Orphan Links'],
-    datasets: [{ data: $poChartData, backgroundColor: ['#77c8b3','#ee8a54','#fb4f14'], borderWidth: 0 }]
+    labels: $poChartLabels,
+    datasets: [{ data: $poChartData, backgroundColor: $poChartColors, borderWidth: 0 }]
   },
   options: doughnutOpts
 });
@@ -3868,8 +3899,8 @@ function exportAtCSV(){const h=AT_COLUMNS.map(c=>c.label).join(',');const rows=a
 new Chart(document.getElementById('atChart'), {
   type: 'doughnut',
   data: {
-    labels: ['Custom', 'Orphan Links'],
-    datasets: [{ data: $atChartData, backgroundColor: ['#04aada','#fb4f14'], borderWidth: 0 }]
+    labels: $atChartLabels,
+    datasets: [{ data: $atChartData, backgroundColor: $atChartColors, borderWidth: 0 }]
   },
   options: doughnutOpts
 });
@@ -3914,7 +3945,7 @@ document.getElementById('vaSearch').addEventListener('input', function(e){ filte
 
 try {
     Write-Log "=== Active Roles Environment Assessment Starting ==="
-    Write-Log "Parameters: ARServer='$ARServer'  SkipBrokenRulesCheck=$($SkipBrokenRulesCheck.IsPresent)  SkipUserCounts=$($SkipUserCounts.IsPresent)"
+    Write-Log "Parameters: ARServer='$ARServer'  SkipBrokenRulesCheck=$($SkipBrokenRulesCheck.IsPresent)  SkipUserCounts=$($SkipUserCounts.IsPresent)  SkipOrphanLinks=$($SkipOrphanLinks.IsPresent)"
 
     # Collect OS info first (no AR connection needed)
     Write-Log "Collecting OS information..."
@@ -3972,8 +4003,13 @@ try {
     Write-Log "Collecting policy objects info..."
     $policyObjs = Get-PolicyObjectsInfo
 
-    Write-Log "Collecting orphan policy links..."
-    $orphanPoLinks = Get-OrphanPolicyLinks
+    if (-not $SkipOrphanLinks) {
+        Write-Log "Collecting orphan policy links..."
+        $orphanPoLinks = Get-OrphanPolicyLinks
+    } else {
+        Write-Log "Skipping orphan policy links (-SkipOrphanLinks)"
+        $orphanPoLinks = [PSCustomObject]@{ Count = 0; List = @(); Skipped = $true }
+    }
 
     Write-Log "Collecting overlapping policy links..."
     $overlapPoLinks = Get-OverlappingPolicyLinks
@@ -3981,8 +4017,13 @@ try {
     Write-Log "Collecting access templates info..."
     $accessTmpls = Get-AccessTemplatesInfo
 
-    Write-Log "Collecting orphan access template links..."
-    $orphanAtLinks = Get-OrphanATLinks
+    if (-not $SkipOrphanLinks) {
+        Write-Log "Collecting orphan access template links..."
+        $orphanAtLinks = Get-OrphanATLinks
+    } else {
+        Write-Log "Skipping orphan access template links (-SkipOrphanLinks)"
+        $orphanAtLinks = [PSCustomObject]@{ Count = 0; List = @(); Skipped = $true }
+    }
 
     if (-not $SkipUserCounts) {
         Write-Log "Collecting Azure / Microsoft Entra tenants..."
